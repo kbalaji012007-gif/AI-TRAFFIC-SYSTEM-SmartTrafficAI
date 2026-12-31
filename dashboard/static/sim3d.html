@@ -2,41 +2,59 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SmartTrafficAI — Photorealistic 3D City (Live SUMO)</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1120; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #f1f5f9; }
+    html, body { margin: 0; height: 100%; height: 100dvh; overflow: hidden; background: #0b1120; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #f1f5f9; -webkit-text-size-adjust: 100%; }
     #canvas-wrap { position: fixed; inset: 0; }
-    canvas { display: block; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
     .hud {
       position: fixed; z-index: 10;
-      background: rgba(15, 23, 42, 0.80); backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 12px;
       padding: 10px 12px; font-size: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    .hud-top-left { top: 12px; left: 12px; width: 278px; }
-    .hud-top-right { top: 12px; right: 12px; width: 256px; }
-    .hud-bottom { bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .hud-top-left { top: 12px; left: 12px; width: 278px; max-height: calc(100dvh - 88px); overflow-y: auto; }
+    .hud-top-right { top: 12px; right: 12px; width: 256px; max-height: calc(100dvh - 88px); overflow-y: auto; }
+    .hud-bottom { bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 
-    .title { font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .mobile-bar {
+      display: none;
+      position: fixed; z-index: 15;
+      top: max(8px, env(safe-area-inset-top));
+      left: max(8px, env(safe-area-inset-left));
+      right: max(8px, env(safe-area-inset-right));
+      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 12px;
+      padding: 6px 8px; gap: 6px; align-items: center; justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .mobile-bar .m-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .mobile-bar .m-brand { font-weight: 800; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mobile-bar .m-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .drawer-close { display: none; padding: 2px 7px; font-size: 11px; line-height: 1.2; }
+
+    .title { font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
     .row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid rgba(51,65,85,0.4); }
     .row:last-child { border-bottom: none; }
     .k { color: #94a3b8; }
-    .v { font-weight: 700; text-align: right; }
+    .v { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 
-    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #1e293b; border: 1px solid #334155; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #1e293b; border: 1px solid #334155; white-space: nowrap; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
     .dot.ok { background: #22c55e; } .dot.warn { background: #f59e0b; } .dot.err { background: #ef4444; }
 
-    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     button, select, a.linkbtn {
       background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 7px;
-      padding: 5px 9px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none;
+      padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none;
+      white-space: nowrap; -webkit-tap-highlight-color: transparent;
     }
     button:hover, a.linkbtn:hover { background: #334155; }
     button.active { background: #2563eb; border-color: #60a5fa; }
+    button.success { background: #15803d; border-color: #22c55e; }
     button.danger { background: #dc2626; border-color: #f87171; }
 
     .ctrl-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 11px; }
@@ -48,16 +66,92 @@
     .jbadge.ns { background: #b45309; color: #fff; }
     .jbadge.red { background: #991b1b; color: #fff; }
     .note { color: #94a3b8; font-size: 10px; margin-top: 5px; line-height: 1.3; }
+
+    /* Small laptops / compact desktops */
+    @media (max-width: 1120px) and (min-width: 961px) {
+      .hud-top-left { width: 248px; }
+      .hud-top-right { width: 230px; }
+      button, a.linkbtn { padding: 5px 8px; }
+    }
+
+    /* Tablets & mobile phones: collapsible drawers + scrollable bottom strip */
+    @media (max-width: 960px) {
+      .mobile-bar { display: flex; }
+      .drawer-close { display: inline-block; }
+      .hud-top-left,
+      .hud-top-right {
+        display: none;
+        top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+        left: max(8px, env(safe-area-inset-left));
+        right: max(8px, env(safe-area-inset-right));
+        width: auto;
+        max-height: calc(100dvh - 136px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .hud-top-left.open,
+      .hud-top-right.open { display: block; }
+
+      .hud-bottom {
+        left: max(8px, env(safe-area-inset-left));
+        right: max(8px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+        padding: 8px;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+      }
+      .hud-bottom::-webkit-scrollbar { display: none; }
+      .hud-bottom .btn-group { flex-wrap: nowrap; flex: 0 0 auto; }
+      .hud-bottom button,
+      .hud-bottom a.linkbtn {
+        min-height: 36px;
+        padding: 7px 11px;
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .btn-group + .btn-group {
+        padding-left: 6px;
+        border-left: 1px solid rgba(148, 163, 184, 0.25);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .mobile-bar .m-brand { display: none; }
+      .hud-top-left, .hud-top-right { font-size: 11.5px; }
+      input[type=range] { width: 120px; }
+    }
   </style>
 </head>
 <body>
   <div id="canvas-wrap"></div>
 
+  <!-- Compact Mobile/Tablet Top Bar -->
+  <div class="mobile-bar" id="mobile-bar">
+    <div class="m-left">
+      <span class="m-brand">3D City</span>
+      <span class="pill"><span id="m-ws-dot" class="dot"></span><span id="m-ws-text">Connecting</span></span>
+    </div>
+    <div class="m-actions">
+      <button type="button" id="toggle-telemetry">Telemetry</button>
+      <button type="button" id="toggle-pbr">PBR</button>
+      <a class="linkbtn" href="/">Hub</a>
+    </div>
+  </div>
+
   <!-- Top-Left: Live SUMO Telemetry -->
-  <div class="hud hud-top-left">
+  <div class="hud hud-top-left" id="hud-telemetry">
     <div class="title">
       <span>SmartTrafficAI 3D City</span>
-      <span class="pill"><span id="ws-dot" class="dot"></span><span id="ws-text">Connecting</span></span>
+      <span style="display:inline-flex; align-items:center; gap:5px;">
+        <span class="pill"><span id="ws-dot" class="dot"></span><span id="ws-text">Connecting</span></span>
+        <button type="button" class="drawer-close" data-close="hud-telemetry" aria-label="Close telemetry">×</button>
+      </span>
     </div>
     <div class="row"><span class="k">Sim Status</span><span class="v" id="sim-status">IDLE</span></div>
     <div class="row"><span class="k">Sim Time / FPS</span><span class="v"><span id="sim-time">-</span> | <span id="fps">0</span> fps</span></div>
@@ -77,8 +171,14 @@
   </div>
 
   <!-- Top-Right: Photorealistic PBR & Weather Controls -->
-  <div class="hud hud-top-right">
-    <div class="title"><span>PBR &amp; Lighting</span><a class="linkbtn" href="/">Hub</a></div>
+  <div class="hud hud-top-right" id="hud-pbr">
+    <div class="title">
+      <span>PBR &amp; Lighting</span>
+      <span style="display:inline-flex; align-items:center; gap:5px;">
+        <a class="linkbtn" href="/">Hub</a>
+        <button type="button" class="drawer-close" data-close="hud-pbr" aria-label="Close settings">×</button>
+      </span>
+    </div>
     <div class="ctrl-line">
       <span class="k">Quality</span>
       <select id="quality-sel">
@@ -850,9 +950,14 @@
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
       const wsBase = window.SmartTrafficConfig?.wsBase || `${proto}://${location.host}`;
       const dot = document.getElementById('ws-dot'), txt = document.getElementById('ws-text');
+      const mDot = document.getElementById('m-ws-dot'), mTxt = document.getElementById('m-ws-text');
+      const setWsState = (cls, label) => {
+        dot.className = 'dot ' + cls; txt.textContent = label;
+        if (mDot && mTxt) { mDot.className = 'dot ' + cls; mTxt.textContent = label; }
+      };
       const ws = new WebSocket(`${wsBase}/ws/status?role=view_3d`);
-      ws.onopen = () => { dot.className = 'dot ok'; txt.textContent = 'Live'; };
-      ws.onclose = () => { dot.className = 'dot err'; txt.textContent = 'Reconnecting'; setTimeout(connectWS, 1500); };
+      ws.onopen = () => setWsState('ok', 'Live');
+      ws.onclose = () => { setWsState('err', 'Reconnecting'); setTimeout(connectWS, 1500); };
       ws.onmessage = (evt) => {
         const d = JSON.parse(evt.data);
         document.getElementById('sim-status').textContent = d.simulation_status || 'IDLE';
@@ -934,10 +1039,32 @@
     document.getElementById('chk-particles').onchange = (e) => dustPoints.visible = e.target.checked;
     document.getElementById('chk-shadows').onchange = (e) => renderer.shadowMap.enabled = e.target.checked;
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+    const telPanel = document.getElementById('hud-telemetry');
+    const pbrPanel = document.getElementById('hud-pbr');
+    const telBtn = document.getElementById('toggle-telemetry');
+    const pbrBtn = document.getElementById('toggle-pbr');
+    const setDrawer = (which) => {
+      const openTel = which === 'tel' && !telPanel.classList.contains('open');
+      const openPbr = which === 'pbr' && !pbrPanel.classList.contains('open');
+      telPanel.classList.toggle('open', openTel);
+      pbrPanel.classList.toggle('open', openPbr);
+      if (telBtn) telBtn.classList.toggle('active', openTel);
+      if (pbrBtn) pbrBtn.classList.toggle('active', openPbr);
+    };
+    if (telBtn) telBtn.onclick = () => setDrawer('tel');
+    if (pbrBtn) pbrBtn.onclick = () => setDrawer('pbr');
+    document.querySelectorAll('.drawer-close').forEach((btn) => {
+      btn.onclick = () => setDrawer(null);
     });
+
+    const handleViewportResize = () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (window.innerWidth > 960) setDrawer(null);
+    };
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 120));
 
     // ------------------------------------------------------------------
     // 9. Animation Loop
