@@ -1,0 +1,25 @@
+{
+  "model": "D:\\AI TRAFFIC SYSTEM\\SmartTrafficAI\\ambulance_detection\\models\\yolo11n.pt",
+  "ambulance_classifier_available": false,
+  "ambulance_classifier_note": "Custom ambulance model not found at D:\\AI TRAFFIC SYSTEM\\SmartTrafficAI\\ambulance_detection\\models\\ambulance_best.pt. Standard COCO YOLO models do not include an 'ambulance' class.",
+  "video_source": "University_and_King_Intersection_(KW).webm",
+  "video_license": "CC BY 4.0 (Wikimedia Commons)",
+  "video_resolution": "1920x1080",
+  "video_fps": 29.97,
+  "frames_total_in_video": 620,
+  "frames_processed": 150,
+  "processing_time_s": 19.05,
+  "effective_fps": 7.87,
+  "total_vehicle_detections": 518,
+  "avg_vehicles_per_frame": 3.45,
+  "max_vehicles_in_single_frame": 9,
+  "detections_by_class": {
+    "car": 491,
+    "bus": 0,
+    "truck": 27,
+    "motorcycle": 0
+  },
+  "ambulance_events_triggered": 0,
+  "output_video": "D:\\AI TRAFFIC SYSTEM\\SmartTrafficAI\\ambulance_detection\\detection_results\\annotated_University_and_King_Intersection_150f.mp4",
+  "sample_frame_image": "D:\\AI TRAFFIC SYSTEM\\SmartTrafficAI\\ambulance_detection\\detection_results\\annotated_sample_frame.jpg"
+}

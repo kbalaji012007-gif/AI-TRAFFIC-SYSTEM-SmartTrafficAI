@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <input>
+        <net-file value="corridor.net.xml"/>
+        <route-files value="corridor_with_ambulance.rou.xml"/>
+    </input>
+    <gui_only>
+        <gui-settings-file value="corridor_gui_settings.xml"/>
+    </gui_only>
+    <time>
+        <begin value="0"/>
+        <end value="420"/>
+        <step-length value="1.0"/>
+    </time>
+    <processing>
+        <time-to-teleport value="-1"/>
+    </processing>
+    <report>
+        <no-warnings value="true"/>
+        <no-step-log value="true"/>
+    </report>
+</configuration>

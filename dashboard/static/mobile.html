@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Mobile View</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container" style="max-width: 560px;">
+    <header>
+      <div>
+        <h1>Emergency Monitor</h1>
+        <div class="subtitle">Mobile Alert &amp; Corridor Clearance</div>
+      </div>
+      <div class="pill"><span id="ws-dot" class="dot"></span><span id="ws-label">Connecting...</span></div>
+    </header>
+
+    <div id="alert-box" class="alert-banner">
+      <div class="title" id="alert-title">NO AMBULANCE DETECTED</div>
+      <div class="detail" id="alert-detail">Monitoring corridor J1 → J2 → J3</div>
+    </div>
+
+    <div class="card" style="margin-bottom: 14px;">
+      <h2>Green Corridor Clearance Progress</h2>
+      <div class="stepper">
+        <div class="step-node" id="step-J1">J1<div class="step-sub" id="sub-J1">-</div></div>
+        <div class="step-node" id="step-J2">J2<div class="step-sub" id="sub-J2">-</div></div>
+        <div class="step-node" id="step-J3">J3<div class="step-sub" id="sub-J3">-</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 14px;">
+      <h2>Live Ambulance Telemetry</h2>
+      <div class="kv"><span class="k">Ambulance ID</span><span class="v" id="amb-id">-</span></div>
+      <div class="kv"><span class="k">Current / Next Junction</span><span class="v" id="amb-j">-</span></div>
+      <div class="kv"><span class="k">Position (x, y)</span><span class="v" id="amb-pos">-</span></div>
+      <div class="kv"><span class="k">Corridor Activation</span><span class="v" id="corridor-status">-</span></div>
+      <div class="kv"><span class="k">Communication Status</span><span class="v" id="comm-status">-</span></div>
+      <div class="kv"><span class="k">Simulation Time</span><span class="v" id="sim-time">-</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Events</h2>
+      <div id="event-log" class="muted" style="max-height: 180px; overflow-y: auto; font-family: monospace; font-size: 0.78rem;">No events yet.</div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    function updateStep(jid, info) {
+      const node = document.getElementById(`step-${jid}`);
+      const sub = document.getElementById(`sub-${jid}`);
+      const mode = info ? info.mode : "UNKNOWN";
+      const phase = info ? info.phase_name : "-";
+      node.className = "step-node";
+      if (mode === "EMERGENCY_PRIORITY") node.classList.add("priority");
+      else if (phase === "ALL_RED") node.classList.add("allred");
+      else if (phase.includes("YELLOW") || mode === "PREEMPT_REQUESTED") node.classList.add("caution");
+      sub.textContent = phase;
+    }
+
+    SmartTrafficUI.connectStatusSocket("device3_mobile", (d) => {
+      const detected = d.ambulance_detection_status === "AMBULANCE_DETECTED" && d.corridor_activation_status === "ACTIVE";
+      const box = document.getElementById("alert-box");
+      box.className = "alert-banner" + (detected ? " emergency" : "");
+      document.getElementById("alert-title").textContent = detected ? `AMBULANCE ACTIVE (${d.ambulance_id || "AMB"})` : (d.emergency_status || "NORMAL");
+      document.getElementById("alert-detail").textContent =
+        detected ? `Approaching ${d.next_junction || "corridor exit"} | Corridor ACTIVE` : "Monitoring corridor J1 → J2 → J3";
+
+      const j = d.junctions || {};
+      updateStep("J1", j.J1);
+      updateStep("J2", j.J2);
+      updateStep("J3", j.J3);
+
+      document.getElementById("amb-id").textContent = d.ambulance_id || "-";
+      document.getElementById("amb-j").textContent = `${d.current_junction || "-"} → ${d.next_junction || "-"}`;
+      document.getElementById("amb-pos").textContent =
+        d.ambulance_position ? `(${d.ambulance_position.x}, ${d.ambulance_position.y})` : "-";
+      document.getElementById("corridor-status").textContent = d.corridor_activation_status || "INACTIVE";
+      document.getElementById("comm-status").textContent = d.communication_status || "UNKNOWN";
+      document.getElementById("sim-time").textContent = d.simulation_time_s != null ? `${d.simulation_time_s} s` : "-";
+
+      const hist = (d.event_history || []).slice(0, 8);
+      document.getElementById("event-log").innerHTML = hist.length
+        ? hist.map(e => `<div>[t=${e.sim_time_s ?? "-"}s] <strong>${e.event_type}</strong></div>`).join("")
+        : "No events yet.";
+    });
+  </script>
+</body>
+</html>

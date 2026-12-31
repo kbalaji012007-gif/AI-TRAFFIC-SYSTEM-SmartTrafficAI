@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<viewsettings>
+    <scheme name="real world"/>
+    <delay value="250"/>
+    <!-- vehicleQuality="3" renders custom imgFile textures (ambulance_top.png) automatically -->
+    <vehicles vehicleQuality="3" showBlinker="1" showBrakeLights="1" vehicleSize_exaggeration="1.2"/>
+</viewsettings>

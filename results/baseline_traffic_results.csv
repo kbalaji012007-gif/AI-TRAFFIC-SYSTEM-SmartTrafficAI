@@ -1,0 +1,14 @@
+metric,value
+scenario,baseline_fixed_time
+simulation_duration_s,999.0
+total_vehicles_inserted,490
+total_vehicles_completed,488
+vehicles_still_running_at_end,2
+vehicles_waiting_to_insert,0
+completed_cars,344
+completed_buses,39
+completed_motorcycles,105
+avg_waiting_time_s,36.48
+avg_time_loss_s,45.87
+avg_trip_duration_s,83.87
+total_collisions,0

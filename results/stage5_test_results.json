@@ -1,0 +1,94 @@
+{
+  "timestamp_utc": "2026-12-31T08:31:02.465424+00:00",
+  "communication_mode": "IN_MEMORY_FALLBACK_NO_BROKER",
+  "is_distributed_mqtt": false,
+  "ambulance_travel_time_comparison": {
+    "without_priority_s": 89,
+    "with_green_corridor_s": 74
+  },
+  "scenarios": {
+    "1_normal_traffic_no_ambulance": {
+      "passed": true,
+      "collisions": 0,
+      "illegal_direct_switches": 0,
+      "junction_transitions": {
+        "J1": 30,
+        "J2": 30,
+        "J3": 30
+      }
+    },
+    "2_confirmed_ambulance_detection_validation": {
+      "passed": true,
+      "checks": {
+        "good": "ACCEPTED",
+        "duplicate": "DUPLICATE_EVENT",
+        "low_conf": "CONFIDENCE_BELOW_THRESHOLD:0.400",
+        "unconfirmed": "UNCONFIRMED_STATUS:CANDIDATE_AMBULANCE",
+        "expired": "EVENT_EXPIRED:60.0s"
+      }
+    },
+    "3_emergency_request_received_and_acked": {
+      "passed": true,
+      "acks_count": 14,
+      "comm_status": "IN_MEMORY_FALLBACK_NO_BROKER",
+      "is_distributed_mqtt": false
+    },
+    "4_junction_1_priority": {
+      "passed": true,
+      "activated": [
+        "J1",
+        "J2",
+        "J3"
+      ]
+    },
+    "5_junction_2_coordination": {
+      "passed": true,
+      "activated": [
+        "J1",
+        "J2",
+        "J3"
+      ]
+    },
+    "6_junction_3_coordination": {
+      "passed": true,
+      "activated": [
+        "J1",
+        "J2",
+        "J3"
+      ]
+    },
+    "7_ambulance_passes_junctions": {
+      "passed": true,
+      "depart_s": 60,
+      "arrive_s": 134,
+      "travel_time_s": 74,
+      "actual_route": [
+        "W_J1",
+        "J1_J2",
+        "J2_J3",
+        "J3_E"
+      ]
+    },
+    "8_emergency_cancellation_release": {
+      "passed": true,
+      "released": [
+        "J1",
+        "J2",
+        "J3"
+      ],
+      "final_request_status": "COMPLETED_AND_RELEASED"
+    },
+    "9_return_to_normal_traffic": {
+      "passed": true,
+      "final_corridor_status": "INACTIVE",
+      "saw_recovery": true
+    },
+    "10_comm_failure_safe_fallback": {
+      "passed": true,
+      "saw_fallback": true,
+      "collisions": 0,
+      "illegal_direct_switches": 0
+    }
+  },
+  "all_passed": true
+}

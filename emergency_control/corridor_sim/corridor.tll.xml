@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tlLogics xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/tllogic_file.xsd">
+    <tlLogic id="J1" type="static" programID="corridor_base" offset="0">
+        <phase duration="25" state="rrrrGGGgrrrrGGGg"/>  <!-- EW green -->
+        <phase duration="3"  state="rrrryyyyrrrryyyy"/>  <!-- EW yellow -->
+        <phase duration="2"  state="rrrrrrrrrrrrrrrr"/> <!-- All-red clearance -->
+        <phase duration="25" state="GGGgrrrrGGGgrrrr"/>  <!-- NS green -->
+        <phase duration="3"  state="yyyyrrrryyyyrrrr"/>  <!-- NS yellow -->
+        <phase duration="2"  state="rrrrrrrrrrrrrrrr"/> <!-- All-red clearance -->
+    </tlLogic>
+    <tlLogic id="J2" type="static" programID="corridor_base" offset="0">
+        <phase duration="25" state="rrrrGGGgrrrrGGGg"/>  <!-- EW green -->
+        <phase duration="3"  state="rrrryyyyrrrryyyy"/>  <!-- EW yellow -->
+        <phase duration="2"  state="rrrrrrrrrrrrrrrr"/> <!-- All-red clearance -->
+        <phase duration="25" state="GGGgrrrrGGGgrrrr"/>  <!-- NS green -->
+        <phase duration="3"  state="yyyyrrrryyyyrrrr"/>  <!-- NS yellow -->
+        <phase duration="2"  state="rrrrrrrrrrrrrrrr"/> <!-- All-red clearance -->
+    </tlLogic>
+    <tlLogic id="J3" type="static" programID="corridor_base" offset="0">
+        <phase duration="25" state="rrrrGGGgrrrrGGGg"/>  <!-- EW green -->
+        <phase duration="3"  state="rrrryyyyrrrryyyy"/>  <!-- EW yellow -->
+        <phase duration="2"  state="rrrrrrrrrrrrrrrr"/> <!-- All-red clearance -->
+        <phase duration="25" state="GGGgrrrrGGGgrrrr"/>  <!-- NS green -->
+        <phase duration="3"  state="yyyyrrrryyyyrrrr"/>  <!-- NS yellow -->
+        <phase duration="2"  state="rrrrrrrrrrrrrrrr"/> <!-- All-red clearance -->
+    </tlLogic>
+</tlLogics>

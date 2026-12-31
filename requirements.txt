@@ -1,0 +1,32 @@
+# Smart AI Traffic Signal & Intelligent Ambulance Green Corridor
+# Target environment: Windows 11, Python 3.13 (64-bit), CPU (Intel Core i7 8th Gen, 16 GB RAM)
+#
+# NOTE: Eclipse SUMO is an EXTERNAL system application and MUST be installed
+# separately from Python packages. After installing SUMO, ensure SUMO_HOME is
+# set and %SUMO_HOME%\bin is added to PATH.
+#
+# NOTE (CPU-only laptop): For faster downloads and smaller disk usage without an
+# NVIDIA GPU, install CPU-only PyTorch BEFORE installing this file:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# --- Reinforcement Learning & Traffic Simulation Interface ---
+gymnasium>=1.0.0
+stable-baselines3>=2.4.0
+sumo-rl>=1.4.5
+
+# --- Computer Vision & Ambulance Detection ---
+opencv-python>=4.10.0
+ultralytics>=8.3.0
+
+# --- Data Processing & Visualization ---
+numpy>=2.1.0
+pandas>=2.2.3
+matplotlib>=3.9.2
+
+# --- Backend API & Real-Time Dashboard Communication ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+websockets>=13.0
+
+# --- Inter-Junction Messaging (V2I / Junction-to-Junction) ---
+paho-mqtt>=2.1.0

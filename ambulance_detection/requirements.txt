@@ -1,0 +1,13 @@
+# Stage 4 dependencies — all already installed in the project root venv:
+#   d:\AI TRAFFIC SYSTEM\SmartTrafficAI\venv
+# No additional packages are required beyond ../requirements.txt.
+#
+# Reference versions verified in this environment:
+#   torch==2.16.0+cpu
+#   torchvision==0.29.2+cpu
+#   ultralytics==8.4.266
+#   opencv-python==5.1.0.95
+#   numpy==2.5.5
+ultralytics>=8.3.0
+opencv-python>=4.10.0
+numpy>=2.1.0

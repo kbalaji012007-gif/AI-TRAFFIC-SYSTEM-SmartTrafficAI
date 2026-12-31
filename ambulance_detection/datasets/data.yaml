@@ -1,0 +1,16 @@
+# Custom Ambulance YOLO Dataset Configuration (Stage 4)
+# Place labeled images and YOLO-format .txt annotations in the folders below
+# before running train_ambulance_yolo.py.
+#
+# Suggested public dataset sources (review licenses before use):
+#   - Roboflow Universe (search "ambulance detection YOLOv8/YOLO11")
+#   - Open Images Dataset (Ambulance class)
+#   - Kaggle (Emergency Vehicle / Ambulance Detection datasets)
+
+path: .
+train: images/train
+val: images/val
+
+nc: 1
+names:
+  0: ambulance

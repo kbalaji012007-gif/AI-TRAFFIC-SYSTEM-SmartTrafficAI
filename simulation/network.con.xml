@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<connections xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/connections_file.xsd">
+    <!-- North approach (heading South) -->
+    <connection from="N2C" to="C2W" fromLane="0" toLane="0"/>  <!-- right turn -->
+    <connection from="N2C" to="C2S" fromLane="1" toLane="1"/>  <!-- straight -->
+    <connection from="N2C" to="C2E" fromLane="2" toLane="2"/>  <!-- protected left -->
+
+    <!-- East approach (heading West) -->
+    <connection from="E2C" to="C2N" fromLane="0" toLane="0"/>  <!-- right turn -->
+    <connection from="E2C" to="C2W" fromLane="1" toLane="1"/>  <!-- straight -->
+    <connection from="E2C" to="C2S" fromLane="2" toLane="2"/>  <!-- protected left -->
+
+    <!-- South approach (heading North) -->
+    <connection from="S2C" to="C2E" fromLane="0" toLane="0"/>  <!-- right turn -->
+    <connection from="S2C" to="C2N" fromLane="1" toLane="1"/>  <!-- straight -->
+    <connection from="S2C" to="C2W" fromLane="2" toLane="2"/>  <!-- protected left -->
+
+    <!-- West approach (heading East) -->
+    <connection from="W2C" to="C2S" fromLane="0" toLane="0"/>  <!-- right turn -->
+    <connection from="W2C" to="C2E" fromLane="1" toLane="1"/>  <!-- straight -->
+    <connection from="W2C" to="C2N" fromLane="2" toLane="2"/>  <!-- protected left -->
+</connections>

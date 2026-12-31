@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traffic Monitor — J1, J2, J3</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Traffic Monitor — Live Junctions (J1 → J2 → J3)</h1>
+        <div class="subtitle">Real-time signal phases, priority state, and ambulance tracking</div>
+      </div>
+      <div class="pill"><span id="ws-dot" class="dot"></span><span id="ws-label">Connecting...</span></div>
+    </header>
+
+    <div class="grid-3">
+      <div class="card"><h2>J1 <span class="badge" id="badge-J1">-</span></h2><div class="signal-row"><div class="signal-box"><div class="lamp red" id="J1-r"></div><div class="lamp yellow" id="J1-y"></div><div class="lamp green" id="J1-g"></div></div><div style="flex:1"><div class="kv"><span class="k">Phase</span><span class="v" id="phase-J1">-</span></div><div class="kv"><span class="k">Mode</span><span class="v" id="mode-J1">-</span></div><div class="kv"><span class="k">Priority</span><span class="v" id="prio-J1">-</span></div><div class="kv"><span class="k">Vehicles</span><span class="v" id="veh-J1">-</span></div></div></div></div>
+      <div class="card"><h2>J2 <span class="badge" id="badge-J2">-</span></h2><div class="signal-row"><div class="signal-box"><div class="lamp red" id="J2-r"></div><div class="lamp yellow" id="J2-y"></div><div class="lamp green" id="J2-g"></div></div><div style="flex:1"><div class="kv"><span class="k">Phase</span><span class="v" id="phase-J2">-</span></div><div class="kv"><span class="k">Mode</span><span class="v" id="mode-J2">-</span></div><div class="kv"><span class="k">Priority</span><span class="v" id="prio-J2">-</span></div><div class="kv"><span class="k">Vehicles</span><span class="v" id="veh-J2">-</span></div></div></div></div>
+      <div class="card"><h2>J3 <span class="badge" id="badge-J3">-</span></h2><div class="signal-row"><div class="signal-box"><div class="lamp red" id="J3-r"></div><div class="lamp yellow" id="J3-y"></div><div class="lamp green" id="J3-g"></div></div><div style="flex:1"><div class="kv"><span class="k">Phase</span><span class="v" id="phase-J3">-</span></div><div class="kv"><span class="k">Mode</span><span class="v" id="mode-J3">-</span></div><div class="kv"><span class="k">Priority</span><span class="v" id="prio-J3">-</span></div><div class="kv"><span class="k">Vehicles</span><span class="v" id="veh-J3">-</span></div></div></div></div>
+    </div>
+
+    <div class="grid-2" style="margin-top: 14px;">
+      <div class="card">
+        <h2>Ambulance Position &amp; Priority</h2>
+        <div class="kv"><span class="k">Ambulance ID</span><span class="v" id="amb-id">-</span></div>
+        <div class="kv"><span class="k">Position (x, y)</span><span class="v" id="amb-pos">-</span></div>
+        <div class="kv"><span class="k">Current / Next Junction</span><span class="v" id="amb-j">-</span></div>
+        <div class="kv"><span class="k">Emergency Status</span><span class="v" id="em-status">-</span></div>
+        <div class="kv"><span class="k">Corridor Activation</span><span class="v" id="corridor-status">-</span></div>
+        <div class="kv"><span class="k">Route</span><span class="v" id="amb-route">-</span></div>
+      </div>
+
+      <div class="card">
+        <h2>System Status</h2>
+        <div class="kv"><span class="k">Simulation Status</span><span class="v" id="sim-status">-</span></div>
+        <div class="kv"><span class="k">Simulation Time</span><span class="v" id="sim-time">-</span></div>
+        <div class="kv"><span class="k">Communication Mode</span><span class="v" id="comm-status">-</span></div>
+        <div class="kv"><span class="k">Distributed MQTT</span><span class="v" id="is-dist">-</span></div>
+        <div class="kv"><span class="k">Connected Clients</span><span class="v" id="ws-count">-</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 14px;">
+      <h2>Event History</h2>
+      <div id="event-log" class="muted" style="max-height: 180px; overflow-y: auto; font-family: monospace; font-size: 0.82rem;">No events yet.</div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    function updateJunction(jid, info) {
+      const phase = info ? info.phase_name : "-";
+      const mode = info ? info.mode : "UNKNOWN";
+      const prio = info ? (info.priority_active ? "ACTIVE" : "OFF") : "-";
+      const veh = info && info.vehicle_count != null ? info.vehicle_count : "N/A";
+      const color = SmartTrafficUI.signalColorFromPhase(phase);
+
+      document.getElementById(`${jid}-r`).className = "lamp red" + (color === "red" ? " on" : "");
+      document.getElementById(`${jid}-y`).className = "lamp yellow" + (color === "yellow" ? " on" : "");
+      document.getElementById(`${jid}-g`).className = "lamp green" + (color === "green" ? " on" : "");
+
+      document.getElementById(`phase-${jid}`).textContent = phase;
+      document.getElementById(`mode-${jid}`).textContent = mode;
+      document.getElementById(`prio-${jid}`).textContent = prio;
+      document.getElementById(`veh-${jid}`).textContent = veh;
+
+      const badge = document.getElementById(`badge-${jid}`);
+      badge.textContent = mode;
+      badge.className = "badge " + SmartTrafficUI.modeBadgeClass(mode);
+    }
+
+    SmartTrafficUI.connectStatusSocket("device2_monitor", (d) => {
+      const j = d.junctions || {};
+      updateJunction("J1", j.J1);
+      updateJunction("J2", j.J2);
+      updateJunction("J3", j.J3);
+
+      document.getElementById("amb-id").textContent = d.ambulance_id || "-";
+      document.getElementById("amb-pos").textContent =
+        d.ambulance_position ? `${d.ambulance_road_id} (${d.ambulance_position.x}, ${d.ambulance_position.y})` : (d.ambulance_road_id || "-");
+      document.getElementById("amb-j").textContent = `${d.current_junction || "-"} → ${d.next_junction || "-"}`;
+      document.getElementById("em-status").textContent = d.emergency_status || "NORMAL";
+      document.getElementById("corridor-status").textContent = d.corridor_activation_status || "INACTIVE";
+      document.getElementById("amb-route").textContent = Array.isArray(d.ambulance_route) ? d.ambulance_route.join(" → ") : "N/A";
+
+      document.getElementById("sim-status").textContent = d.simulation_status || "IDLE";
+      document.getElementById("sim-time").textContent = d.simulation_time_s != null ? `${d.simulation_time_s} s` : "-";
+      document.getElementById("comm-status").textContent = d.communication_status || "UNKNOWN";
+      document.getElementById("is-dist").textContent = d.is_distributed_mqtt ? "YES" : "NO (Fallback)";
+      document.getElementById("ws-count").textContent = d.connected_clients ? d.connected_clients.total : 0;
+
+      const hist = d.event_history || [];
+      document.getElementById("event-log").innerHTML = hist.length
+        ? hist.map(e => `<div>[t=${e.sim_time_s ?? "-"}s] <strong>${e.event_type}</strong> — ${e.detail}</div>`).join("")
+        : "No events yet.";
+    });
+  </script>
+</body>
+</html>

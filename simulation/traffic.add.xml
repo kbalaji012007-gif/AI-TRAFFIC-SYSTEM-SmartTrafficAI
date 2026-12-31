@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<additional xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/additional_file.xsd">
+    <!-- Induction loop detectors placed 25 m upstream of the stop line on each incoming lane -->
+    <!-- North approach -->
+    <e1Detector id="det_N2C_0" lane="N2C_0" pos="215" freq="60" file="detector_output.xml"/>
+    <e1Detector id="det_N2C_1" lane="N2C_1" pos="215" freq="60" file="detector_output.xml"/>
+    <e1Detector id="det_N2C_2" lane="N2C_2" pos="215" freq="60" file="detector_output.xml"/>
+
+    <!-- South approach -->
+    <e1Detector id="det_S2C_0" lane="S2C_0" pos="215" freq="60" file="detector_output.xml"/>
+    <e1Detector id="det_S2C_1" lane="S2C_1" pos="215" freq="60" file="detector_output.xml"/>
+    <e1Detector id="det_S2C_2" lane="S2C_2" pos="215" freq="60" file="detector_output.xml"/>
+
+    <!-- East approach -->
+    <e1Detector id="det_E2C_0" lane="E2C_0" pos="215" freq="60" file="detector_output.xml"/>
+    <e1Detector id="det_E2C_1" lane="E2C_1" pos="215" freq="60" file="detector_output.xml"/>
+    <e1Detector id="det_E2C_2" lane="E2C_2" pos="215" freq="60" file="detector_output.xml"/>
+
+    <!-- West approach -->
+    <e1Detector id="det_W2C_0" lane="W2C_0" pos="215" freq="60" file="detector_output.xml"/>
+    <e1Detector id="det_W2C_1" lane="W2C_1" pos="215" freq="60" file="detector_output.xml"/>
+    <e1Detector id="det_W2C_2" lane="W2C_2" pos="215" freq="60" file="detector_output.xml"/>
+</additional>

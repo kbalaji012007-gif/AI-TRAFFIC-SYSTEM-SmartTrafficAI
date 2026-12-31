@@ -1,0 +1,18 @@
+# Example local-only Eclipse Mosquitto configuration for Stage 6
+# Bind ONLY to local LAN interface and localhost — never expose publicly.
+#
+# Generate password file (after installing Mosquitto):
+#   mosquitto_passwd -c "C:\Program Files\mosquitto\passwords.txt" smarttraffic
+# Then set environment variables before starting the Python backend:
+#   $env:MQTT_USERNAME = "smarttraffic"
+#   $env:MQTT_PASSWORD = "<your-password>"
+
+listener 1883 10.92.101.198
+listener 1883 127.0.0.1
+
+allow_anonymous false
+password_file passwords.txt
+
+persistence true
+persistence_location ./mosquitto_data/
+log_dest stdout

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tlLogics xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/tllogic_file.xsd">
+    <!-- Conflict-free 4-stage fixed-time signal plan (total cycle: 108 s, 12 links) -->
+    <tlLogic id="C" type="static" programID="fixed_baseline" offset="0">
+        <phase duration="32" state="GGrrrrGGrrrr"/> <!-- North-South straight + right green -->
+        <phase duration="3" state="yyrrrryyrrrr"/> <!-- North-South straight + right yellow -->
+        <phase duration="2" state="rrrrrrrrrrrr"/> <!-- All-red clearance -->
+        <phase duration="12" state="rrGrrrrrGrrr"/> <!-- North-South protected left green -->
+        <phase duration="3" state="rryrrrrryrrr"/> <!-- North-South protected left yellow -->
+        <phase duration="2" state="rrrrrrrrrrrr"/> <!-- All-red clearance -->
+        <phase duration="32" state="rrrGGrrrrGGr"/> <!-- East-West straight + right green -->
+        <phase duration="3" state="rrryyrrrryyr"/> <!-- East-West straight + right yellow -->
+        <phase duration="2" state="rrrrrrrrrrrr"/> <!-- All-red clearance -->
+        <phase duration="12" state="rrrrrGrrrrrG"/> <!-- East-West protected left green -->
+        <phase duration="3" state="rrrrryrrrrry"/> <!-- East-West protected left yellow -->
+        <phase duration="2" state="rrrrrrrrrrrr"/> <!-- All-red clearance -->
+    </tlLogic>
+</tlLogics>

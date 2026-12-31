@@ -1,0 +1,43 @@
+# Python virtual environment & caches
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.cache
+
+# Secrets & local broker credentials
+.env
+*.env
+passwords.txt
+mosquitto_data/
+
+# Large raw datasets & video media (keep YAML configs and code)
+ambulance_detection/datasets/roboflow_ambulance_v1/
+ambulance_detection/datasets/roboflow_ambulance_v1_clean/
+ambulance_detection/datasets/train/
+ambulance_detection/datasets/valid/
+ambulance_detection/datasets/test/
+ambulance_detection/datasets/images/
+ambulance_detection/datasets/labels/
+ambulance_detection/test_videos/*.webm
+ambulance_detection/test_videos/*.mp4
+ambulance_detection/test_videos/*.avi
+ambulance_detection/detection_results/*.webm
+ambulance_detection/detection_results/*.mp4
+ambulance_detection/detection_results/*.avi
+
+# Avoid duplicating 25 MB training checkpoints (final model is kept in models/ambulance_best.pt)
+ambulance_detection/training_runs/ambulance_yolo11n/weights/
+
+# Temporary SUMO / log / volatile live runtime files
+*.log
+_tmp_*
+_verify_*
+_rl_eval_*
+_ft2_*
+results/corridor_live_status.json
+
+# OS junk
+.DS_Store
+Thumbs.db

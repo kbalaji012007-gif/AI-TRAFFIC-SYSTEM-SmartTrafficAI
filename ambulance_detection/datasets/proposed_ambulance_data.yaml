@@ -1,0 +1,27 @@
+# PROPOSED training configuration (NOT APPLIED — awaiting user approval)
+#
+# Recommended strategy based on full label audit of roboflow_ambulance_v1:
+#   1. Merge Class 0 ('Ambulance') and Class 1 ('ambulance') -> Class 0 ('ambulance')
+#      (Deduplicate overlapping IoU > 0.5 boxes created by mixed-case duplicates.)
+#   2. Remove Class 2 ('siren') for Stage 4 v1 training because:
+#      - Only 17.2% of images (663/3,857) have siren annotations (inconsistent labeling).
+#      - Very small area (mean 1.4% of frame) hurts small-object mAP on CPU 640px inference.
+#      - For green corridor preemption, detecting the ambulance vehicle itself is primary.
+#   3. Copy remapped labels into a SEPARATE processed folder (leaving roboflow_ambulance_v1 untouched).
+#   4. Clip the 27 slightly out-of-bounds coordinates to [0.0, 1.0].
+
+path: D:/AI TRAFFIC SYSTEM/SmartTrafficAI/ambulance_detection/datasets/roboflow_ambulance_v1_clean
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 1
+names:
+  0: ambulance
+
+# Proposed training hyperparameters (CPU-compatible for Dell Latitude 7400 i7 8th Gen):
+#   base_model: models/yolo11n.pt
+#   imgsz: 416 or 640
+#   epochs: 20-30 (or start with a 5-epoch smoke run)
+#   batch: 8
+#   device: cpu

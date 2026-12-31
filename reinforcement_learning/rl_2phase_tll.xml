@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tlLogics xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/tllogic_file.xsd">
+    <!--
+        2-phase RL traffic light program for reinforcement learning training.
+        Uses the EXACT same Stage 2 road geometry and lane connections, leaving
+        all files inside ../simulation/ completely untouched.
+
+        Link mapping (from Stage 2 generate_network.py):
+          0: N2C -> C2W (right)    3: E2C -> C2N (right)    6: S2C -> C2E (right)    9: W2C -> C2S (right)
+          1: N2C -> C2S (straight) 4: E2C -> C2W (straight) 7: S2C -> C2N (straight) 10: W2C -> C2E (straight)
+          2: N2C -> C2E (left)     5: E2C -> C2S (left)     8: S2C -> C2W (left)     11: W2C -> C2N (left)
+
+        'G' = priority green (straight / right)
+        'g' = permissive green (left turn yields to opposing straight traffic)
+        'r' = red
+        No conflicting priority movements ever share green simultaneously.
+    -->
+    <tlLogic id="C" type="static" programID="rl_2phase" offset="0">
+        <phase duration="60" state="GGgrrrGGgrrr"/> <!-- Phase 0: North-South green -->
+        <phase duration="3"  state="yyyrrryyyrrr"/> <!-- Phase 1: North-South yellow -->
+        <phase duration="60" state="rrrGGgrrrGGg"/> <!-- Phase 2: East-West green -->
+        <phase duration="3"  state="rrryyyrrryyy"/> <!-- Phase 3: East-West yellow -->
+    </tlLogic>
+</tlLogics>

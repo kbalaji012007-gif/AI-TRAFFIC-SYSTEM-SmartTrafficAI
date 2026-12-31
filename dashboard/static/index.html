@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartTrafficAI — Live SUMO Ambulance Demo</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Smart AI Traffic Signal &amp; Ambulance Green Corridor</h1>
+        <div class="subtitle">Live SUMO-GUI + FastAPI + Stage 5 Safety Controller (Port 8085)</div>
+      </div>
+      <div class="pill"><span id="ws-dot" class="dot"></span><span id="ws-label">Connecting...</span></div>
+    </header>
+
+    <div id="alert-box" class="alert-banner">
+      <div class="title" id="alert-title">NORMAL TRAFFIC</div>
+      <div class="detail" id="alert-detail">Waiting for live SUMO simulation</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Live SUMO Demonstration Controls</h2>
+        <p class="muted">Opens real <strong>SUMO-GUI</strong> with mixed vehicles and <strong>AMB_001</strong>. Duplicate simulation launches are blocked automatically.</p>
+        <div class="btn-row">
+          <button class="success" onclick="callApi('/api/scenario/start?mode=ambulance&gui=false&repeat_interval=120')">START</button>
+          <button onclick="callApi('/api/scenario/pause')">PAUSE</button>
+          <button class="success" onclick="callApi('/api/scenario/resume')">RESUME</button>
+          <button class="danger" onclick="callApi('/api/scenario/stop')">STOP</button>
+          <button class="secondary" onclick="callApi('/api/scenario/restart?mode=ambulance&gui=false&repeat_interval=120')">RESTART</button>
+          <button class="danger" onclick="callApi('/api/ambulance/dispatch')">Dispatch Ambulance</button>
+          <button class="secondary" onclick="callApi('/api/scenario/start?mode=ambulance&gui=true&repeat_interval=120')">Start with SUMO-GUI</button>
+        </div>
+        <div class="btn-row" style="margin-top: 14px;">
+          <a class="btn" href="/3d" target="_blank" style="background: linear-gradient(135deg, #2563eb, #0ea5e9);">OPEN 3D SIMULATION</a>
+          <a class="btn" href="/monitor" target="_blank">Open Monitor Tab (/monitor)</a>
+          <a class="btn success" href="/mobile" target="_blank">Open Mobile Tab (/mobile)</a>
+        </div>
+        <div style="margin-top: 12px;">
+          <div class="kv"><span class="k">Simulation Status</span><span class="v" id="sim-status">IDLE</span></div>
+          <div class="kv"><span class="k">Simulation Time</span><span class="v" id="sim-time">-</span></div>
+          <div class="kv"><span class="k">Action Feedback</span><span class="v" id="action-msg">-</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Ambulance &amp; Corridor Telemetry</h2>
+        <div class="kv"><span class="k">Ambulance ID</span><span class="v" id="amb-id">-</span></div>
+        <div class="kv"><span class="k">Road / Position (x, y)</span><span class="v" id="amb-pos">-</span></div>
+        <div class="kv"><span class="k">Speed (m/s)</span><span class="v" id="amb-speed">-</span></div>
+        <div class="kv"><span class="k">Current / Next Junction</span><span class="v" id="amb-j">-</span></div>
+        <div class="kv"><span class="k">Corridor Activation</span><span class="v" id="corridor-status">-</span></div>
+        <div class="kv"><span class="k">Communication Mode</span><span class="v" id="comm-status">-</span></div>
+        <div class="kv"><span class="k">Connected WS Clients</span><span class="v" id="client-total">0</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 14px;">
+      <h2>Live Event History (Actual TraCI Events)</h2>
+      <div id="event-log" class="muted" style="max-height: 220px; overflow-y: auto; font-family: monospace; font-size: 0.82rem;">No events yet.</div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    async function callApi(url) {
+      const msg = document.getElementById("action-msg");
+      msg.textContent = "Sending command...";
+      const res = await fetch(url, { method: "POST" });
+      const data = await res.json();
+      msg.textContent = data.message || JSON.stringify(data);
+    }
+
+    SmartTrafficUI.connectStatusSocket("main_dashboard", (d) => {
+      const active = d.corridor_activation_status === "ACTIVE" || d.ambulance_detection_status === "AMBULANCE_DETECTED";
+      document.getElementById("alert-box").className = "alert-banner" + (active ? " emergency" : "");
+      document.getElementById("alert-title").textContent = d.emergency_status || "NORMAL";
+      document.getElementById("alert-detail").textContent =
+        d.ambulance_id
+          ? `${d.ambulance_id} | Corridor: ${d.corridor_activation_status} | Next: ${d.next_junction || "Exit"}`
+          : "Monitoring J1 → J2 → J3";
+
+      document.getElementById("sim-status").textContent = d.simulation_status || "IDLE";
+      document.getElementById("sim-time").textContent = d.simulation_time_s != null ? `${d.simulation_time_s} s` : "-";
+      document.getElementById("amb-id").textContent = d.ambulance_id || "-";
+      document.getElementById("amb-pos").textContent =
+        d.ambulance_position ? `${d.ambulance_road_id} (${d.ambulance_position.x}, ${d.ambulance_position.y})` : (d.ambulance_road_id || "-");
+      document.getElementById("amb-speed").textContent = d.ambulance_speed_mps != null ? d.ambulance_speed_mps : "-";
+      document.getElementById("amb-j").textContent = `${d.current_junction || "-"} → ${d.next_junction || "-"}`;
+      document.getElementById("corridor-status").textContent = d.corridor_activation_status || "INACTIVE";
+      document.getElementById("comm-status").textContent = d.communication_status || "UNKNOWN";
+      document.getElementById("client-total").textContent = d.connected_clients ? d.connected_clients.total : 0;
+
+      const hist = d.event_history || [];
+      document.getElementById("event-log").innerHTML = hist.length
+        ? hist.map(e => `<div>[t=${e.sim_time_s ?? "-"}s] <strong>${e.event_type}</strong> — ${e.detail}</div>`).join("")
+        : "No events yet.";
+    });
+  </script>
+</body>
+</html>
