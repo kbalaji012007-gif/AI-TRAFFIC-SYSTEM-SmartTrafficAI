@@ -18,7 +18,10 @@
     function open() {
       if (closedByUser) return;
       const proto = window.location.protocol === "https:" ? "wss" : "ws";
-      const url = `${proto}://${window.location.host}/ws/status?role=${encodeURIComponent(role)}`;
+      const wsBase =
+        (window.SmartTrafficConfig && window.SmartTrafficConfig.wsBase) ||
+        `${proto}://${window.location.host}`;
+      const url = `${wsBase}/ws/status?role=${encodeURIComponent(role)}`;
       setConnIndicator("warn", "Connecting...");
 
       ws = new WebSocket(url);

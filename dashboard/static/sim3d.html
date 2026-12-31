@@ -135,6 +135,7 @@
     </div>
   </div>
 
+  <script src="/static/config.js"></script>
   <script type="module">
     import * as THREE from '/static/vendor/three.module.min.js';
     import { OrbitControls } from '/static/vendor/controls/OrbitControls.js';
@@ -847,8 +848,9 @@
 
     function connectWS() {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      const wsBase = window.SmartTrafficConfig?.wsBase || `${proto}://${location.host}`;
       const dot = document.getElementById('ws-dot'), txt = document.getElementById('ws-text');
-      const ws = new WebSocket(`${proto}://${location.host}/ws/status?role=view_3d`);
+      const ws = new WebSocket(`${wsBase}/ws/status?role=view_3d`);
       ws.onopen = () => { dot.className = 'dot ok'; txt.textContent = 'Live'; };
       ws.onclose = () => { dot.className = 'dot err'; txt.textContent = 'Reconnecting'; setTimeout(connectWS, 1500); };
       ws.onmessage = (evt) => {

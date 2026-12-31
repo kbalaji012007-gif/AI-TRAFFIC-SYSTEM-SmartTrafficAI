@@ -1,0 +1,24 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://ai-traffic-system-smarttrafficai.onrender.com/api/:path*"
+    },
+    {
+      "source": "/static/:path*",
+      "destination": "/:path*"
+    },
+    {
+      "source": "/3d",
+      "destination": "/sim3d.html"
+    },
+    {
+      "source": "/monitor",
+      "destination": "/monitor.html"
+    },
+    {
+      "source": "/mobile",
+      "destination": "/mobile.html"
+    }
+  ]
+}
