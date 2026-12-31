@@ -1,0 +1,12 @@
+.git/
+.gitignore
+__pycache__/
+*.pyc
+venv/
+.venv/
+ambulance_detection/training_runs/
+ambulance_detection/datasets/
+ambulance_detection/models/
+reinforcement_learning/logs/
+results/*.png
+*.md
