@@ -1,9 +1,9 @@
 # Lightweight runtime dependencies for the FastAPI + WebSocket + SUMO backend.
-# Full ML dependencies (PyTorch, Ultralytics, Stable-Baselines3) remain in requirements.txt.
+# Full ML dependencies (PyTorch, Ultralytics, Stable-Baselines3, NumPy) remain in requirements.txt.
+# Removing NumPy prevents OpenBLAS from allocating per-host-core arenas/threads inside low-RAM containers.
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 websockets>=13.0
 paho-mqtt>=2.1.0
-numpy>=2.1.0
 traci>=1.20.0
 sumolib>=1.20.0
